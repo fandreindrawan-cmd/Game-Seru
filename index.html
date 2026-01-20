@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Mensiversary Monika Sari! ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; color: #d63384;
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+            background: url('https://i.imgur.com/DRXQmcP.jpeg') no-repeat center center fixed;
+            background-size: cover; position: relative;
+        }
+        body::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 240, 243, 0.7); z-index: 0;
+        }
+        * { box-sizing: border-box; z-index: 1; }
+        
+        h1 { font-family: 'Pacifico', cursive; font-size: 2.2em; color: #e91e63; margin: 20px 0 5px; text-shadow: 1px 1px white; }
+        
+        /* Musik Control */
+        .music-control { margin: 15px 0 20px 0; }
+        .btn-play {
+            background: #e91e63; color: white; border: none; padding: 12px 25px;
+            border-radius: 50px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.4); display: flex; align-items: center; gap: 10px;
+        }
+
+        /* Grid Kartu */
+        .grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            max-width: 360px; width: 95%; perspective: 1000px; margin-bottom: 20px;
+        }
+        .card-container { aspect-ratio: 1/1; position: relative; transform-style: preserve-3d; transition: transform 0.5s; cursor: pointer; }
+        .card { width: 100%; height: 100%; position: absolute; backface-visibility: hidden; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card-front { background: #ff85a2; color: white; font-size: 1.5em; border: 2px solid white; }
+        .card-back { background-size: cover; background-position: center; transform: rotateY(180deg); border: 2px solid white; }
+        .flipped { transform: rotateY(180deg); }
+        .matched { visibility: hidden; transition: visibility 0s 0.5s; }
+
+        /* Pesan Akhir */
+        #message {
+            display: none; text-align: center; background: rgba(255, 255, 255, 0.95);
+            padding: 25px; border-radius: 20px; margin: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); animation: fadeIn 1s; max-width: 350px;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <h1>Hallo Monika kesayangkuu ❤️</h1>
+
+    <div class="music-control">
+        <button class="btn-play" id="musicBtn" onclick="toggleMusic()">
+            <span id="icon">▶️</span> <span id="text">Nyalakan Musik</span>
+        </button>
+        <audio id="myMusic" loop>
+            <source src="https://scientific-blush-epnwcfkide.edgeone.app/Christina%20Perri%20-%20A%20Thousand%20Years%20(Piano%20Cover%20by%20Riyandi%20Kusuma).mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <p style="font-weight: bold; margin-bottom: 10px;">Cocokkan 8 foto memori kita!</p>
+
+    <div class="grid" id="gameGrid"></div>
+
+    <div id="message">
+        <h2>Yeay! Kamu berhasil nemuin semua kepingan memori kita! ❤️</h2>
+        <p style="color: #555;">Sama seperti game ini, aku mau kita terus melengkapi satu sama lain. Setiap gambar tadi punya cerita,dan aku pengen terus bikin cerita-cerita baru sama kamu.</p>
+        <hr style="border: 0; border-top: 1px solid #ff85a2; margin: 15px 0;">
+        <p><b>Happy Mensiversary Sayangkuu 🎉</b></p>
+        <p style="color: #555;">Makasih ya sayang udah bertahan sama aku sejauh ini.sudah jadi pasangan yang paling asik,dan selalu ada buat aku,Aku sayang kamu lebih dari yang kamu tahu. Kamu adalah kesayangankuu. I love you Monika Sari❤️</p>
+        <p style="font-family: 'Pacifico', cursive; font-size: 1.3em; color: #e91e63;">I Love You! ❤️</p>
+    </div>
+
+    <script>
+        // Link Foto
+        const images = [
+            'https://i.imgur.com/5ovvKzm.jpeg', 'https://i.imgur.com/z6UDMbB.jpeg', 
+            'https://i.imgur.com/szBOsjD.jpeg', 'https://i.imgur.com/6ews8tt.jpeg', 
+            'https://i.imgur.com/m1txBvi.jpeg', 'https://i.imgur.com/fjJ4yqw.jpeg', 
+            'https://i.imgur.com/3OQDiaD.jpeg', 'https://i.imgur.com/jMu8Mwu.jpeg'
+        ];
+
+        let gameImages = [...images, ...images];
+        let firstCard = null, secondCard = null, lockBoard = false, matchedCount = 0;
+        gameImages.sort(() => 0.5 - Math.random());
+
+        const grid = document.getElementById('gameGrid');
+        gameImages.forEach(url => {
+            const card = document.createElement('div');
+            card.classList.add('card-container');
+            card.innerHTML = `<div class="card card-front">❤️</div><div class="card card-back" style="background-image: url('${url}')"></div>`;
+            card.dataset.url = url;
+            card.onclick = flipCard;
+            grid.appendChild(card);
+        });
+
+        function flipCard() {
+            if (lockBoard || this === firstCard) return;
+            this.classList.add('flipped');
+            if (!firstCard) { firstCard = this; return; }
+            secondCard = this; lockBoard = true; checkMatch();
+        }
+
+        function checkMatch() {
+            let isMatch = firstCard.dataset.url === secondCard.dataset.url;
+            if (isMatch) {
+                setTimeout(() => {
+                    firstCard.classList.add('matched'); secondCard.classList.add('matched');
+                    matchedCount += 2;
+                    if (matchedCount === 16) document.getElementById('message').style.display = 'block';
+                    resetBoard();
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    firstCard.classList.remove('flipped'); secondCard.classList.remove('flipped');
+                    resetBoard();
+                }, 1000);
+            }
+        }
+
+        function resetBoard() { [firstCard, secondCard, lockBoard] = [null, null, false]; }
+
+        // Fungsi Audio
+        const audio = document.getElementById('myMusic');
+        const btnText = document.getElementById('text');
+        const btnIcon = document.getElementById('icon');
+        
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play().catch(e => alert("Klik tombol sekali lagi untuk suara!"));
+                btnText.innerText = "Matikan Musik";
+                btnIcon.innerText = "⏸️";
+            } else {
+                audio.pause();
+                btnText.innerText = "Nyalakan Musik";
+                btnIcon.innerText = "▶️";
+            }
+        }
+    </script>
+</body>
+</html>
